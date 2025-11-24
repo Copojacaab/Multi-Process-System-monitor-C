@@ -1,35 +1,47 @@
-Script bash:
-./run.sh <numero_visualizzatori> <limite_numeri>
+# Multi-Process System Monitor in C
 
+Un'applicazione multiprocesso per sistemi Linux che dimostra l'uso avanzato di IPC (Inter-Process Communication) e sincronizzazione. Il progetto simula un sistema distribuito con un coordinatore centrale e nodi visualizzatori concorrenti.
 
-- main.c
-    - contiene il main,
-    - passa gli argomenti
-    - avvia run_coordinatore()
-- coordinatore.c
-    - crea la shared memory
-    - crea semafori per sincronizzazione
-    - esegue fork per i visualizzatori
-    - ciclo:
-        - estrae visualizzatore a caso
-        - segnala di stampare il numero
-        - attende la conferma di stamp
-        - scrive su coord_pid.txt
-    - gestisce comandi di pausa/riprendi
-    - gestisce SIGTERM e terminazione coordinata
-- visualizzatore.c
-    - attende il turno
-    - legge dalla memoria condivisa
-    - stampa il numero
-    - incrementa il numero nella memoria condivisa
-    - scrive su vis_pid.txt
-    - notifica al coordinatore
-- ipc_utils.c
-    - crea e gestisce la shared memory
-    - setup semafori e pipe
-    - signal handling
-    
-- controller_fifo.c
-    - apre la pipe in scrittura 
-    - invia comandi al coordinatore
+## Caratteristiche Tecniche
 
+Il progetto è sviluppato in **C (Standard POSIX)** e implementa i seguenti concetti di System Programming:
+
+* **Gestione Processi:** Creazione e gestione del ciclo di vita tramite `fork`, `exec` e `waitpid`.
+* **Shared Memory (SHM):** Condivisione dati ad alte prestazioni tra processi indipendenti (`shm_open`, `mmap`).
+* **Sincronizzazione:** Utilizzo di **Mutex** posizionati in memoria condivisa (`pthread_mutex`) per garantire la thread-safety tra processi.
+* **Segnali POSIX:** Gestione avanzata con `sigaction` e `sigtimedwait` per la comunicazione asincrona e timeout.
+* **Named Pipes (FIFO):** Canale di controllo non bloccante per inviare comandi di runtime (pausa, ripresa, stop) senza interrompere il flusso principale.
+
+## Architettura
+
+1.  **Coordinatore:** * Inizializza le risorse IPC.
+    * Gestisce il pool di processi "Visualizzatori".
+    * Usa un loop di eventi ibrido (Signal-driven + Polling su Pipe) per orchestrare il lavoro.
+2.  **Visualizzatori:** * Processi worker che accedono alla sezione critica in mutua esclusione.
+    * Eseguono operazioni di I/O e notificano il completamento via segnali.
+3.  **Controller:** * Interfaccia CLI separata che comunica con il Coordinatore via FIFO per il controllo dinamico.
+
+## Compilazione e Avvio
+
+Il progetto include uno script di automazione per build ed esecuzione.
+
+### Prerequisiti
+* GCC Compiler
+* Ambiente Linux/Unix
+
+### Esecuzione rapida
+```bash
+# Permessi di esecuzione
+chmod +x run.sh
+
+# Avvia 5 visualizzatori con un target di 100 operazioni
+./run.sh 5 100
+
+## Comandi Manuali (Opzionali)
+./controller_fifo
+> p  # Mette il sistema in PAUSA
+> r  # RIPRENDE l'esecuzione
+> q  # Termina il sistema in modo pulito
+
+## Performance
+Testato con successo fino a 50 processi concorrenti, con overhead di sistema minimo (vedi test_report.md)
