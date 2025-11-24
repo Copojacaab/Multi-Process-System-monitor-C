@@ -1,0 +1,35 @@
+Script bash:
+./run.sh <numero_visualizzatori> <limite_numeri>
+
+
+- main.c
+    - contiene il main,
+    - passa gli argomenti
+    - avvia run_coordinatore()
+- coordinatore.c
+    - crea la shared memory
+    - crea semafori per sincronizzazione
+    - esegue fork per i visualizzatori
+    - ciclo:
+        - estrae visualizzatore a caso
+        - segnala di stampare il numero
+        - attende la conferma di stamp
+        - scrive su coord_pid.txt
+    - gestisce comandi di pausa/riprendi
+    - gestisce SIGTERM e terminazione coordinata
+- visualizzatore.c
+    - attende il turno
+    - legge dalla memoria condivisa
+    - stampa il numero
+    - incrementa il numero nella memoria condivisa
+    - scrive su vis_pid.txt
+    - notifica al coordinatore
+- ipc_utils.c
+    - crea e gestisce la shared memory
+    - setup semafori e pipe
+    - signal handling
+    
+- controller_fifo.c
+    - apre la pipe in scrittura 
+    - invia comandi al coordinatore
+

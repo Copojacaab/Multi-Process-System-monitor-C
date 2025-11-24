@@ -1,0 +1,16 @@
+# Eseguibili compilati 
+main
+visualizzatore
+controller_fifo
+programma
+
+# File di log generati durante l'esecuzione
+*.txt
+*.log
+
+# Cartelle IDE e di sistema
+.vscode/
+.DS_Store
+
+# File Zip
+*.zip
