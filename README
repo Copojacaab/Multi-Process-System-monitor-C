@@ -6,10 +6,10 @@ Un'applicazione multiprocesso per sistemi Linux che dimostra l'uso avanzato di I
 
 Il progetto è sviluppato in **C (Standard POSIX)** e implementa i seguenti concetti di System Programming:
 
-* **Gestione Processi:** Creazione e gestione del ciclo di vita tramite `fork`, `exec` e `waitpid`.
+* **Gestione Processi:** Creazione e gestione del ciclo di vita 
 * **Shared Memory (SHM):** Condivisione dati ad alte prestazioni tra processi indipendenti (`shm_open`, `mmap`).
-* **Sincronizzazione:** Utilizzo di **Mutex** posizionati in memoria condivisa (`pthread_mutex`) per garantire la thread-safety tra processi.
-* **Segnali POSIX:** Gestione avanzata con `sigaction` e `sigtimedwait` per la comunicazione asincrona e timeout.
+* **Sincronizzazione:** (`pthread_mutex`) per garantire la thread-safety tra processi.
+* **Segnali POSIX:** Gestione per la comunicazione asincrona e timeout.
 * **Named Pipes (FIFO):** Canale di controllo non bloccante per inviare comandi di runtime (pausa, ripresa, stop) senza interrompere il flusso principale.
 
 ## Architettura
